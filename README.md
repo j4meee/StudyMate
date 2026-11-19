@@ -2,6 +2,13 @@
 
 A new Flutter project.
 
+## Domain model
+
+StudyMate has three domain entities: `Student`, `Subject`, and `Assignment`.
+`ProgressService.calculateProgress(student)` derives a `ProgressSummary` from
+the student's assignments. The summary contains totals and a completion
+percentage; it is a calculated result, not a fourth entity or a stored record.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

@@ -1,6 +1,10 @@
 import '../model/assignment.dart';
 import '../model/student.dart';
 
+/// A calculated snapshot of a student's assignment progress.
+///
+/// This is a service result, not a domain entity. It is calculated on demand
+/// from existing assignments and is not stored on the student.
 class ProgressSummary {
   final int total;
   final int completed;
