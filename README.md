@@ -5,10 +5,7 @@ organize assignments, subjects, and deadlines, and track their study progress.
 
 Mobile Dev Term 1 — Gen 11 · **Team 16**
 
-| Member | Student ID |
-|---|---|
-| Hem Eamsocheat | IDTB110283 |
-| Samnang Rithybot | IDTB110014 |
+**Team members:** Hem Eamsocheat and Samnang Rithybot
 
 ---
 
