@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mate/model/assignment.dart';
+import 'package:study_mate/model/assignment_status.dart';
+import 'package:study_mate/model/priority.dart';
 import 'package:study_mate/model/student.dart';
 import 'package:study_mate/model/subject.dart';
 import 'package:study_mate/service/assignment_service.dart';
@@ -142,6 +144,27 @@ void main() {
       );
     });
 
+    test('keeps the current priority when no priority is given', () {
+      service.createAssignment(
+        student: student,
+        id: 'A01',
+        title: 'Complete Milestone 2',
+        dueDate: DateTime(2026, 11, 20),
+        subject: subject,
+        priority: Priority.high,
+      );
+
+      service.editAssignment(
+        student: student,
+        assignmentId: 'A01',
+        title: 'Updated title',
+        dueDate: DateTime(2026, 12, 1),
+        subject: subject,
+      );
+
+      expect(student.assignments.single.priority, Priority.high);
+    });
+
     test('throws when the assignment does not exist', () {
       expect(
         () => service.editAssignment(
@@ -257,6 +280,13 @@ void main() {
 
       expect(student.assignments.length, 1);
       expect(student.assignments.single.id, 'A02');
+    });
+
+    test('rejects direct changes to the assignment list', () {
+      createAssignment();
+
+      expect(() => student.assignments.removeAt(0), throwsUnsupportedError);
+      expect(student.assignments.length, 1);
     });
 
     test('throws when the assignment does not exist', () {

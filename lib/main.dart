@@ -1,5 +1,6 @@
 
-import 'model/assignment.dart';
+import 'model/assignment_status.dart';
+import 'model/priority.dart';
 import 'model/student.dart';
 import 'service/assignment_service.dart';
 import 'service/subject_service.dart';

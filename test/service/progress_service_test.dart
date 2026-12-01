@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mate/model/assignment.dart';
+import 'package:study_mate/model/assignment_status.dart';
 import 'package:study_mate/model/student.dart';
 import 'package:study_mate/model/subject.dart';
+import 'package:study_mate/service/assignment_service.dart';
 import 'package:study_mate/service/progress_service.dart';
 
 void main() {
@@ -77,7 +79,10 @@ void main() {
       final student = newStudent(total: 4, completed: 2);
 
       //Remove one completed assignment.
-      student.assignments.removeAt(0);
+      AssignmentService().deleteAssignment(
+        student: student,
+        assignmentId: 'A00',
+      );
 
       final summary = service.calculateProgress(student);
 

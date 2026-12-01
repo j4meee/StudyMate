@@ -1,4 +1,6 @@
 import '../model/assignment.dart';
+import '../model/assignment_status.dart';
+import '../model/priority.dart';
 import '../model/student.dart';
 import '../model/subject.dart';
 
@@ -52,7 +54,7 @@ class AssignmentService {
     required String title,
     required DateTime dueDate,
     required Subject subject,
-    Priority priority = Priority.medium,
+    Priority? priority,
   }) {
     //Assignment must exist
     final assignment = student.assignments.firstWhere(
@@ -75,7 +77,7 @@ class AssignmentService {
       ..title = title.trim()
       ..dueDate = dueDate
       ..subject = subject
-      ..priority = priority;
+      ..priority = priority ?? assignment.priority;
 
     return assignment;
   }
@@ -105,6 +107,6 @@ class AssignmentService {
       throw StateError('Assignment not found');
     }
 
-    student.assignments.removeAt(index);
+    student.removeAssignment(student.assignments[index]);
   }
 }

@@ -87,6 +87,6 @@ class SubjectService {
       throw StateError('Subject still has assignments');
     }
 
-    student.subjects.removeAt(index);
+    student.removeSubject(subject);
   }
 }
