@@ -14,6 +14,42 @@ void main() {
     student = Student(id: 'ST01', name: 'Student One');
   });
 
+  test('rejects duplicate subject IDs with extra spaces', () {
+    service.addSubject(student: student, id: 'S01', name: 'Math');
+    expect(
+      () => service.addSubject(student: student, id: ' S01 ', name: 'Art'),
+      throwsStateError,
+    );
+  });
+
+  test('trims subject IDs and preserves case', () {
+    final math = service.addSubject(
+      student: student,
+      id: ' S01 ',
+      name: 'Math',
+    );
+    expect(math.id, 'S01');
+    service.addSubject(student: student, id: 's01', name: 'Art');
+    service.renameSubject(student: student, subjectId: ' S01', newName: 'Math');
+    service.deleteSubject(student: student, subjectId: 'S01 ');
+    expect(student.subjects.single.id, 's01');
+  });
+
+  test('rejects blank subject IDs for all lookups', () {
+    expect(
+      () => service.renameSubject(
+        student: student,
+        subjectId: ' ',
+        newName: 'Math',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => service.deleteSubject(student: student, subjectId: ' '),
+      throwsArgumentError,
+    );
+  });
+
   group('addSubject', () {
     test('adds a subject with a valid name', () {
       final subject = service.addSubject(
@@ -49,11 +85,7 @@ void main() {
 
     test('throws when the name is empty', () {
       expect(
-        () => service.addSubject(
-          student: student,
-          id: 'S01',
-          name: '   ',
-        ),
+        () => service.addSubject(student: student, id: 'S01', name: '   '),
         throwsArgumentError,
       );
     });
@@ -66,11 +98,8 @@ void main() {
       );
 
       expect(
-        () => service.addSubject(
-          student: student,
-          id: 'S01',
-          name: 'Databases',
-        ),
+        () =>
+            service.addSubject(student: student, id: 'S01', name: 'Databases'),
         throwsStateError,
       );
     });
@@ -144,11 +173,7 @@ void main() {
         id: 'S01',
         name: 'Mobile Development',
       );
-      service.addSubject(
-        student: student,
-        id: 'S02',
-        name: 'Databases',
-      );
+      service.addSubject(student: student, id: 'S02', name: 'Databases');
 
       expect(
         () => service.renameSubject(
@@ -225,10 +250,7 @@ void main() {
         dueDate: DateTime(2026, 11, 20),
         subject: subject,
       );
-      assignmentService.deleteAssignment(
-        student: student,
-        assignmentId: 'A01',
-      );
+      assignmentService.deleteAssignment(student: student, assignmentId: 'A01');
 
       service.deleteSubject(student: student, subjectId: 'S01');
 

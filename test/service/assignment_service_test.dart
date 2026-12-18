@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mate/model/assignment.dart';
-import 'package:study_mate/model/assignment_status.dart';
-import 'package:study_mate/model/priority.dart';
 import 'package:study_mate/model/student.dart';
 import 'package:study_mate/model/subject.dart';
+import 'package:study_mate/model/assignment_status.dart';
+import 'package:study_mate/model/priority.dart';
 import 'package:study_mate/service/assignment_service.dart';
 import 'package:study_mate/service/subject_service.dart';
 
@@ -37,6 +37,74 @@ void main() {
     );
   }
 
+  test('rejects duplicate assignment IDs with extra spaces', () {
+    createAssignment();
+    expect(() => createAssignment(id: ' A01 '), throwsStateError);
+  });
+
+  test('trims IDs throughout the completed assignment lifecycle', () {
+    final task = createAssignment(id: ' A01 ');
+    expect(task.id, 'A01');
+    service.updateStatus(
+      student: student,
+      assignmentId: ' A01',
+      status: AssignmentStatus.completed,
+    );
+    service.editAssignment(
+      student: student,
+      assignmentId: 'A01 ',
+      title: 'Quiz',
+      dueDate: task.dueDate,
+      subject: subject,
+    );
+    expect(task.isCompleted, isTrue);
+    expect(task.title, 'Quiz');
+    service.deleteAssignment(student: student, assignmentId: ' A01 ');
+    expect(student.assignments, isEmpty);
+  });
+
+  test('rejects blank assignment IDs for all lookups', () {
+    expect(
+      () => service.editAssignment(
+        student: student,
+        assignmentId: ' ',
+        title: 'Quiz',
+        dueDate: DateTime(2026),
+        subject: subject,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => service.updateStatus(
+        student: student,
+        assignmentId: ' ',
+        status: AssignmentStatus.completed,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => service.deleteAssignment(student: student, assignmentId: ' '),
+      throwsArgumentError,
+    );
+  });
+
+  test('invalid direct model edits leave the original data intact', () {
+    final assignment = createAssignment(title: 'Quiz');
+    expect(() => student.renameSubject(subject.id, ' '), throwsArgumentError);
+    expect(
+      () => student.editAssignment(
+        assignmentId: assignment.id,
+        title: ' ',
+        dueDate: DateTime(2027),
+        subject: subject,
+      ),
+      throwsArgumentError,
+    );
+    expect(assignment.subject.name, 'Mobile Development');
+    expect(assignment.title, 'Quiz');
+    expect(assignment.dueDate, DateTime(2026, 11, 20));
+  });
+
   group('createAssignment', () {
     test('creates and stores a pending assignment for the student', () {
       final assignment = createAssignment();
@@ -55,26 +123,17 @@ void main() {
     });
 
     test('throws when the title is empty', () {
-      expect(
-        () => createAssignment(title: '   '),
-        throwsArgumentError,
-      );
+      expect(() => createAssignment(title: '   '), throwsArgumentError);
     });
 
     test('throws when the ID is empty', () {
-      expect(
-        () => createAssignment(id: '  '),
-        throwsArgumentError,
-      );
+      expect(() => createAssignment(id: '  '), throwsArgumentError);
     });
 
     test('throws when the assignment ID already exists', () {
       createAssignment();
 
-      expect(
-        () => createAssignment(title: 'Another task'),
-        throwsStateError,
-      );
+      expect(() => createAssignment(title: 'Another task'), throwsStateError);
     });
 
     test('throws when the subject belongs to another student', () {
@@ -138,10 +197,7 @@ void main() {
         subject: subject,
       );
 
-      expect(
-        student.assignments.single.status,
-        AssignmentStatus.completed,
-      );
+      expect(student.assignments.single.status, AssignmentStatus.completed);
     });
 
     test('keeps the current priority when no priority is given', () {
@@ -225,10 +281,7 @@ void main() {
         status: AssignmentStatus.completed,
       );
 
-      expect(
-        student.assignments.single.status,
-        AssignmentStatus.completed,
-      );
+      expect(student.assignments.single.status, AssignmentStatus.completed);
     });
 
     test('marks a completed assignment as pending again', () {
@@ -245,10 +298,7 @@ void main() {
         status: AssignmentStatus.pending,
       );
 
-      expect(
-        student.assignments.single.status,
-        AssignmentStatus.pending,
-      );
+      expect(student.assignments.single.status, AssignmentStatus.pending);
     });
 
     test('throws when the assignment does not exist', () {

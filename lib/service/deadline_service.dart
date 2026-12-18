@@ -16,10 +16,7 @@ class DeadlineService {
     return dueDate.isBefore(currentDate);
   }
 
-  bool isUrgent(
-    Assignment assignment, {
-    DateTime? today,
-  }) {
+  bool isUrgent(Assignment assignment, {DateTime? today}) {
     if (assignment.isCompleted) {
       return false;
     }
@@ -33,25 +30,22 @@ class DeadlineService {
       currentDate.day + 2,
     );
 
-    return !dueDate.isBefore(currentDate) &&
-        !dueDate.isAfter(lastUrgentDate);
+    return !dueDate.isBefore(currentDate) && !dueDate.isAfter(lastUrgentDate);
   }
 
   List<Assignment> getOverdueAssignments(
     List<Assignment> assignments, {
     DateTime? today,
   }) {
-    return assignments
-        .where((a) => isOverdue(a, today: today))
-        .toList();
+    final reference = today ?? DateTime.now();
+    return assignments.where((a) => isOverdue(a, today: reference)).toList();
   }
 
   List<Assignment> getUrgentAssignments(
     List<Assignment> assignments, {
     DateTime? today,
   }) {
-    return assignments
-        .where((a) => isUrgent(a, today: today))
-        .toList();
+    final reference = today ?? DateTime.now();
+    return assignments.where((a) => isUrgent(a, today: reference)).toList();
   }
 }

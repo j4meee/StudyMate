@@ -1,3 +1,4 @@
+import 'dart:io';
 
 import 'model/assignment_status.dart';
 import 'model/priority.dart';
@@ -9,10 +10,7 @@ import 'service/progress_service.dart';
 
 void main() {
   // Step 1: Create a student.
-  final student = Student(
-    id: 'ST01',
-    name: 'Student One',
-  );
+  final student = Student(id: 'ST01', name: 'Student One');
 
   // Step 2: Create the services.
   final subjectService = SubjectService();
@@ -38,14 +36,13 @@ void main() {
   );
 
   // Step 5: Check deadline.
-  print('Urgent: ${deadlineService.isUrgent(
-    assignment,
-    today: DateTime(2026, 11, 12),
-  )}');
+  stdout.writeln(
+    'Urgent: ${deadlineService.isUrgent(assignment, today: DateTime(2026, 11, 12))}',
+  );
 
   // Step 6: Calculate progress.
   var progress = progressService.calculateProgress(student);
-  print('Initial progress: ${progress.percentage}%');
+  stdout.writeln('Initial progress: ${progress.percentage}%');
 
   // Step 7: Complete the assignment.
   assignmentService.updateStatus(
@@ -56,8 +53,8 @@ void main() {
 
   // Step 8: Recalculate progress.
   progress = progressService.calculateProgress(student);
-  print('Final progress: ${progress.percentage}%');
+  stdout.writeln('Final progress: ${progress.percentage}%');
 
-  print('Completed: ${progress.completed}');
-  print('Pending: ${progress.pending}');
+  stdout.writeln('Completed: ${progress.completed}');
+  stdout.writeln('Pending: ${progress.pending}');
 }

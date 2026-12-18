@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mate/model/assignment.dart';
-import 'package:study_mate/model/assignment_status.dart';
 import 'package:study_mate/model/subject.dart';
+import 'package:study_mate/model/assignment_status.dart';
 import 'package:study_mate/service/deadline_service.dart';
 
 void main() {
   final service = DeadlineService();
 
-  //Fixed "today" so the tests are deterministic.
   final today = DateTime(2026, 11, 12);
 
   Assignment newAssignment({
@@ -18,10 +17,39 @@ void main() {
       id: 'A01',
       title: 'Complete Milestone 2',
       dueDate: dueDate,
-      subject: Subject(id: 'S01', name: 'Mobile Development'),
+      subject: Subject(
+        studentId: 'ST01',
+        id: 'S01',
+        name: 'Mobile Development',
+      ),
       status: status,
     );
   }
+
+  test('urgent window crosses New Year and ignores the time', () {
+    final now = DateTime(2026, 12, 31, 23, 59);
+    final last = newAssignment(dueDate: DateTime(2027, 1, 2));
+    final later = newAssignment(dueDate: DateTime(2027, 1, 3));
+    expect(service.getUrgentAssignments([last, later], today: now), [last]);
+    expect(service.isOverdue(last, today: later.dueDate), isTrue);
+  });
+
+  test('leap day counts as one calendar day', () {
+    final now = DateTime(2028, 2, 28);
+    final leapDay = newAssignment(dueDate: DateTime(2028, 2, 29, 23));
+    final march = newAssignment(dueDate: DateTime(2028, 3, 1));
+    final later = newAssignment(dueDate: DateTime(2028, 3, 2));
+    expect(service.getUrgentAssignments([leapDay, march, later], today: now), [
+      leapDay,
+      march,
+    ]);
+    expect(service.isOverdue(leapDay, today: march.dueDate), isTrue);
+  });
+
+  test('empty lists have no deadlines', () {
+    expect(service.getOverdueAssignments([], today: today), isEmpty);
+    expect(service.getUrgentAssignments([], today: today), isEmpty);
+  });
 
   group('isOverdue', () {
     test('a pending assignment due yesterday is overdue', () {
@@ -52,9 +80,7 @@ void main() {
     });
 
     test('only the date matters, not the time of day (boundary)', () {
-      final assignment = newAssignment(
-        dueDate: DateTime(2026, 11, 12, 23, 59),
-      );
+      final assignment = newAssignment(dueDate: DateTime(2026, 11, 12, 23, 59));
 
       expect(
         service.isOverdue(assignment, today: DateTime(2026, 11, 12, 8, 30)),
@@ -116,10 +142,7 @@ void main() {
         newAssignment(dueDate: DateTime(2026, 11, 25)), // future, excluded
       ];
 
-      final overdue = service.getOverdueAssignments(
-        assignments,
-        today: today,
-      );
+      final overdue = service.getOverdueAssignments(assignments, today: today);
 
       expect(overdue.length, 1);
       expect(overdue.single.dueDate, DateTime(2026, 11, 10));
@@ -132,10 +155,7 @@ void main() {
         newAssignment(dueDate: DateTime(2026, 11, 25)),
       ];
 
-      expect(
-        service.getOverdueAssignments(assignments, today: today),
-        isEmpty,
-      );
+      expect(service.getOverdueAssignments(assignments, today: today), isEmpty);
     });
   });
 
@@ -167,10 +187,7 @@ void main() {
         newAssignment(dueDate: DateTime(2026, 11, 25)),
       ];
 
-      expect(
-        service.getUrgentAssignments(assignments, today: today),
-        isEmpty,
-      );
+      expect(service.getUrgentAssignments(assignments, today: today), isEmpty);
     });
   });
 }

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mate/model/assignment.dart';
-import 'package:study_mate/model/assignment_status.dart';
 import 'package:study_mate/model/student.dart';
 import 'package:study_mate/model/subject.dart';
+import 'package:study_mate/model/assignment_status.dart';
 import 'package:study_mate/service/assignment_service.dart';
 import 'package:study_mate/service/progress_service.dart';
 
@@ -11,7 +11,9 @@ void main() {
 
   Student newStudent({int total = 0, int completed = 0}) {
     final student = Student(id: 'ST01', name: 'Student One');
-    final subject = Subject(id: 'S01', name: 'Mobile Development');
+    final subject = student.addSubject(
+      Subject(studentId: student.id, id: 'S01', name: 'Mobile Development'),
+    );
 
     for (var i = 0; i < total; i++) {
       student.addAssignment(
@@ -31,6 +33,31 @@ void main() {
   }
 
   group('calculateProgress', () {
+    test('recalculates after creation, completion and deletion', () {
+      final student = newStudent(total: 1, completed: 1);
+      final tasks = AssignmentService();
+      final task = tasks.createAssignment(
+        student: student,
+        id: 'new',
+        title: 'Quiz',
+        dueDate: DateTime(2027),
+        subject: student.subjects.single,
+      );
+      final before = service.calculateProgress(student);
+      expect(before.percentage, 50);
+      tasks.updateStatus(
+        student: student,
+        assignmentId: task.id,
+        status: AssignmentStatus.completed,
+      );
+      expect(service.calculateProgress(student).completed, 2);
+      tasks.deleteAssignment(student: student, assignmentId: task.id);
+      final after = service.calculateProgress(student);
+      expect(after.total, 1);
+      expect(after.pending, 0);
+      expect(after.percentage, 100);
+      expect(before.pending, 1);
+    });
     test('reports 0% when the student has no assignments (boundary)', () {
       final summary = service.calculateProgress(newStudent());
 
@@ -78,7 +105,6 @@ void main() {
     test('updates when an assignment is deleted', () {
       final student = newStudent(total: 4, completed: 2);
 
-      //Remove one completed assignment.
       AssignmentService().deleteAssignment(
         student: student,
         assignmentId: 'A00',

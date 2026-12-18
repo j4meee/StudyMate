@@ -1,41 +1,127 @@
-import 'subject.dart';
-import 'assignment.dart';
+import 'dart:collection';
 
-class Student {
+import 'assignment.dart';
+import 'priority.dart';
+import 'subject.dart';
+import 'validation.dart';
+
+final class Student {
   final String id;
-  String name;
-  final List<Subject> _subjects;
-  final List<Assignment> _assignments;
+  final String name;
+  final _subjects = <Subject>[];
+  final _assignments = <Assignment>[];
 
   Student({
-    required this.id,
+    required String id,
     required this.name,
     List<Subject>? subjects,
     List<Assignment>? assignments,
-  })  : _subjects = subjects ?? [],
-        _assignments = assignments ?? [];
+  }) : id = requiredText(id, 'Student ID') {
+    for (final subject in subjects ?? const <Subject>[]) {
+      addSubject(subject);
+    }
+    for (final assignment in assignments ?? const <Assignment>[]) {
+      addAssignment(assignment);
+    }
+  }
 
-  List<Subject> get subjects => List.unmodifiable(_subjects);
+  List<Subject> get subjects => UnmodifiableListView(_subjects);
+  List<Assignment> get assignments => UnmodifiableListView(_assignments);
+  int get totalAssignments => _assignments.length;
 
-  List<Assignment> get assignments => List.unmodifiable(_assignments);
+  Subject subjectById(String subjectId) {
+    final id = requiredText(subjectId, 'Subject ID');
+    return _subjects.firstWhere(
+      (s) => s.id == id,
+      orElse: () => throw StateError('Subject not found'),
+    );
+  }
 
-  void addSubject(Subject subject) {
-    _subjects.add(subject);
+  Subject resolveSubject(Subject subject) {
+    if (subject.studentId != id) {
+      throw StateError('Subject does not belong to student');
+    }
+    return subjectById(subject.id);
+  }
+
+  void checkSubjectName(String name, String subjectId) {
+    if (_subjects.any(
+      (s) => s.id != subjectId && s.name.toLowerCase() == name.toLowerCase(),
+    )) {
+      throw StateError('Subject name already exists');
+    }
+  }
+
+  Subject addSubject(Subject subject) {
+    if (subject.studentId != id) {
+      throw StateError('Subject does not belong to student');
+    }
+    if (_subjects.any((s) => s.id == subject.id)) {
+      throw StateError('Subject ID already exists');
+    }
+    checkSubjectName(subject.name, subject.id);
+    final owned = Subject(id: subject.id, name: subject.name, studentId: id);
+    _subjects.add(owned);
+    return owned;
+  }
+
+  void renameSubject(String subjectId, String newName) {
+    subjectById(subjectId).rename(this, newName);
   }
 
   void removeSubject(Subject subject) {
-    _subjects.remove(subject);
+    final owned = resolveSubject(subject);
+    if (_assignments.any((a) => a.subject.id == owned.id)) {
+      throw StateError('Subject still has assignments');
+    }
+    _subjects.remove(owned);
   }
 
-  void addAssignment(Assignment assignment) {
-    _assignments.add(assignment);
+  Assignment addAssignment(Assignment assignment) {
+    if (_assignments.any((a) => a.id == assignment.id)) {
+      throw StateError('Assignment ID already exists');
+    }
+    final owned = Assignment(
+      id: assignment.id,
+      title: assignment.title,
+      dueDate: assignment.dueDate,
+      priority: assignment.priority,
+      status: assignment.status,
+      subject: resolveSubject(assignment.subject),
+    );
+    _assignments.add(owned);
+    return owned;
+  }
+
+  Assignment assignmentById(String assignmentId) {
+    final id = requiredText(assignmentId, 'Assignment ID');
+    return _assignments.firstWhere(
+      (a) => a.id == id,
+      orElse: () => throw StateError('Assignment not found'),
+    );
+  }
+
+  Assignment editAssignment({
+    required String assignmentId,
+    required String title,
+    required DateTime dueDate,
+    required Subject subject,
+    Priority? priority,
+  }) {
+    final assignment = assignmentById(assignmentId);
+    assignment.edit(
+      student: this,
+      title: title,
+      dueDate: dueDate,
+      subject: subject,
+      priority: priority,
+    );
+    return assignment;
   }
 
   void removeAssignment(Assignment assignment) {
-    _assignments.remove(assignment);
-  }
-
-  int get totalAssignments {
-    return assignments.length;
+    if (!_assignments.remove(assignment)) {
+      throw StateError('Assignment not found');
+    }
   }
 }

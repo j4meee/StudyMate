@@ -1,27 +1,18 @@
-import '../model/assignment_status.dart';
 import '../model/progress_summary.dart';
 import '../model/student.dart';
 
 class ProgressService {
   ProgressSummary calculateProgress(Student student) {
-    final total = student.assignments.length;
+    final assignments = student.assignments;
+    final total = assignments.length;
+    final completed = assignments.where((a) => a.isCompleted).length;
 
-    final completed = student.assignments
-        .where((a) => a.status == AssignmentStatus.completed)
-        .length;
-
-    final pending = student.assignments
-        .where((a) => a.status == AssignmentStatus.pending)
-        .length;
-
-    final percentage = total == 0
-        ? 0.0
-        : (completed / total) * 100;
+    final percentage = total == 0 ? 0.0 : (completed / total) * 100;
 
     return ProgressSummary(
       total: total,
       completed: completed,
-      pending: pending,
+      pending: total - completed,
       percentage: percentage,
     );
   }

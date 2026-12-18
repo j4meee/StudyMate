@@ -37,15 +37,17 @@ application is complete.
 ## Current architecture
 
 The repository currently contains the **domain core** of the application: the model layer, the
-service layer, and their unit tests. This is the exact structure required for Milestone 2.
+service layer, and their unit tests. The entry point runs a console demo. Flutter screens
+and local storage are planned for Milestone 4.
 
 ```
 lib/
 ├── main.dart                       # Console demo that exercises the services
 ├── model/                          # Domain classes (pure Dart, no Flutter imports)
-│   ├── student.dart                # Aggregate root: owns subjects and assignments
-│   ├── subject.dart                # Subject with rename operation
-│   ├── assignment.dart             # Assignment with due date, priority, status
+│   ├── validation.dart             # Trim and validate required text
+│   ├── student.dart                # Student owns subjects and assignments
+│   ├── subject.dart                # Subject identity, owner and name
+│   ├── assignment.dart             # Assignment details and completion status
 │   ├── priority.dart               # Priority enum (low, medium, high)
 │   ├── assignment_status.dart      # AssignmentStatus enum (pending, completed)
 │   └── progress_summary.dart       # Calculated progress result (not an entity)
@@ -56,6 +58,7 @@ lib/
     └── progress_service.dart       # Completion statistics
 
 test/
+├── student_test.dart               # Ownership and reconstruction
 └── service/                        # Unit tests mirroring lib/service/
     ├── subject_service_test.dart
     ├── assignment_service_test.dart
@@ -75,7 +78,25 @@ services hold no state; they operate on the `Student` they receive.
 - **Derived result:** `ProgressSummary` is calculated on demand by `ProgressService` from a
   student's assignments. It is not an entity and is not stored.
 
+### Ownership and restoring records
+
+Import each model directly, for example `model/student.dart` or `model/assignment.dart`.
+Each model controls its own private fields. Renaming a subject or editing an assignment
+requires the student who owns the stored record.
+
+Use a stable, unique student ID. Store both `studentId` and subject ID for each subject
+reference. Direct `Subject` construction requires `studentId`. Load subjects before assignments
+or pass both lists to `Student`. The student copies the records, rejects foreign or missing
+references, and links each assignment to its own subject instance. A rename updates every
+linked assignment. Use the returned objects from add operations to observe future changes.
+
 ### Services and business rules
+
+IDs are trimmed and case-sensitive. Subject IDs and assignment IDs are each unique
+within a student. Blank IDs raise `ArgumentError`, while unknown or duplicate IDs raise
+`StateError`. Names and titles are trimmed. Use the services to change records.
+Student validates changes even when called directly and exposes read-only list views.
+The future UI must ask for confirmation before calling `deleteAssignment`.
 
 | Service | Operations | Key rules |
 |---|---|---|
@@ -88,7 +109,7 @@ services hold no state; they operate on the `Student` they receive.
 
 ## Tests
 
-The project has **54 unit tests**, organised under `test/service/`, covering normal, invalid, and
+The project has **71 unit tests** under `test/`, covering normal, invalid, and
 boundary scenarios.
 
 ```bash
@@ -97,7 +118,9 @@ flutter test
 
 Examples of covered scenarios:
 
-- creating, editing, and deleting assignments (including unknown-ID errors)
+- restoring records, isolating input lists and rejecting cross-student references
+- creating, editing, and deleting assignments with padded, blank or unknown IDs
+- month and year transitions, including leap day
 - duplicate and case-insensitive subject names
 - deleting a subject that is still referenced by assignments
 - overdue boundary (due yesterday vs. due today)
@@ -154,13 +177,13 @@ Reusable widgets: `AssignmentTile`, `PriorityBadge`, `SubjectChip`, `AppBottomNa
 
 ### Prerequisites
 
-- Flutter SDK (Dart 3.13 or newer)
-- Python 3 is **not** required to run the app or the tests
+- Flutter SDK with Dart 3.13.7 or later in the 3.x series
 
 ### Run the tests
 
 ```bash
 flutter pub get
+flutter analyze
 flutter test
 ```
 

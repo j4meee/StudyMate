@@ -1,34 +1,52 @@
 import 'assignment_status.dart';
 import 'priority.dart';
+import 'student.dart';
 import 'subject.dart';
+import 'validation.dart';
 
-class Assignment {
+final class Assignment {
   final String id;
-  String title;
-  DateTime dueDate;
-  Priority priority;
-  AssignmentStatus status;
-  Subject subject;
+  String _title;
+  DateTime _dueDate;
+  Priority _priority;
+  AssignmentStatus _status;
+  Subject _subject;
 
   Assignment({
-    required this.id,
-    required this.title,
-    required this.dueDate,
-    required this.subject,
-    this.priority = Priority.medium,
-    this.status = AssignmentStatus.pending
-  });
+    required String id,
+    required String title,
+    required this._dueDate,
+    required this._subject,
+    this._priority = Priority.medium,
+    this._status = AssignmentStatus.pending,
+  }) : id = requiredText(id, 'Assignment ID'),
+       _title = requiredText(title, 'Assignment title');
 
-  void markCompleted(){
-    status = AssignmentStatus.completed;
-  }
+  String get title => _title;
+  DateTime get dueDate => _dueDate;
+  Priority get priority => _priority;
+  AssignmentStatus get status => _status;
+  Subject get subject => _subject;
+  bool get isCompleted => status == AssignmentStatus.completed;
 
-  void markPending(){
-    status = AssignmentStatus.pending;
-  }
+  void markCompleted() => _status = AssignmentStatus.completed;
+  void markPending() => _status = AssignmentStatus.pending;
 
-  bool get isCompleted {
-    return status == AssignmentStatus.completed;
+  void edit({
+    required Student student,
+    required String title,
+    required DateTime dueDate,
+    required Subject subject,
+    Priority? priority,
+  }) {
+    if (!student.assignments.contains(this)) {
+      throw StateError('Assignment does not belong to student');
+    }
+    final cleanTitle = requiredText(title, 'Assignment title');
+    final ownedSubject = student.resolveSubject(subject);
+    _title = cleanTitle;
+    _dueDate = dueDate;
+    _subject = ownedSubject;
+    _priority = priority ?? _priority;
   }
 }
-
