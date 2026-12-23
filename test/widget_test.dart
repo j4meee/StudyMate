@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study_mate/main.dart';
 import 'package:study_mate/state/study_mate_state.dart';
 import 'package:study_mate/ui/assignments/assignment_list_screen.dart';
 import 'package:study_mate/ui/dashboard/dashboard_screen.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('StudyMate displays app title', (tester) async {
     await tester.pumpWidget(const StudyMateApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('StudyMate'), findsOneWidget);
   });
@@ -16,6 +19,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const StudyMateApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
 
@@ -54,6 +58,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const StudyMateApp());
+    await tester.pumpAndSettle();
     final boxes = find.byType(Checkbox);
     final dashboard = tester.widget<DashboardScreen>(
       find.byType(DashboardScreen),
