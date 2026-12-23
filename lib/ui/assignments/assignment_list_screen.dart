@@ -32,6 +32,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
         builder: (_) => AssignmentFormScreen(
           student: widget.data.student,
           assignmentService: widget.data.assignmentService,
+          onSaved: widget.data.onChanged,
         ),
       ),
     );

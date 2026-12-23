@@ -28,6 +28,7 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
           student: widget.data.student,
           assignmentService: widget.data.assignmentService,
           assignment: widget.task,
+          onSaved: widget.data.onChanged,
         ),
       ),
     );
@@ -59,6 +60,7 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
       student: widget.data.student,
       assignmentId: widget.task.id,
     );
+    widget.data.onChanged?.call();
     Navigator.pop(context);
   }
 

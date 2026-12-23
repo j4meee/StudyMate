@@ -9,7 +9,11 @@ import '../service/subject_service.dart';
 import '../model/assignment_status.dart';
 
 class StudyMateState {
-  final Student student = Student(id: 'ST01', name: 'Student One');
+  final Student student;
+  final void Function()? onChanged;
+
+  StudyMateState({Student? student, this.onChanged})
+    : student = student ?? Student(id: 'ST01', name: 'Student One');
 
   final AssignmentService assignmentService = AssignmentService();
   final SubjectService subjectService = SubjectService();
@@ -62,6 +66,7 @@ class StudyMateState {
       assignmentId: task.id,
       status: newStatus,
     );
+    onChanged?.call();
   }
 
   void loadSampleData() {
