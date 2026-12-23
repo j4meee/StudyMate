@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'ui/main_screen.dart';
 import 'ui/theme/app_theme.dart';
 
 void main() {
@@ -15,14 +16,7 @@ class StudyMateApp extends StatelessWidget {
       title: 'StudyMate',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('StudyMate'),
-        ),
-        body: const Center(
-          child: Text('Hello StudyMate'),
-        ),
-      ),
+      home: const MainScreen(),
     );
   }
 }
