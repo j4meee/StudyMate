@@ -29,11 +29,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
   Future<void> addAssignment(TabController tabs) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => AssignmentFormScreen(
-          student: widget.data.student,
-          assignmentService: widget.data.assignmentService,
-          onSaved: widget.data.onChanged,
-        ),
+        builder: (_) => AssignmentFormScreen(data: widget.data),
       ),
     );
     if (!mounted || saved != true) return;

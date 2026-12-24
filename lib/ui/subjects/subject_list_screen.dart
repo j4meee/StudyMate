@@ -1,28 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../model/student.dart';
 import '../../model/subject.dart';
-import '../../service/subject_service.dart';
+import '../../state/study_mate_state.dart';
+import '../../storage/local_storage.dart';
 import '../theme/app_theme.dart';
+import '../theme/subject_visual_style.dart';
+import '../widgets/confirmation_dialog.dart';
 import '../widgets/empty_placeholder.dart';
-import '../widgets/subject_chip.dart';
 import 'subject_form_screen.dart';
 
 /// Displays all academic subjects with per-subject progress bars and actions
 /// to add, rename, or delete subjects.
 class SubjectListScreen extends StatefulWidget {
-  final Student student;
-  final SubjectService subjectService;
-  final VoidCallback? onDataChanged;
+  final StudyMateState data;
   final Widget? bottomNavigationBar;
 
-  SubjectListScreen({
+  const SubjectListScreen({
     super.key,
-    required this.student,
-    SubjectService? subjectService,
-    this.onDataChanged,
+    required this.data,
     this.bottomNavigationBar,
-  }) : subjectService = subjectService ?? SubjectService();
+  });
 
   @override
   State<SubjectListScreen> createState() => _SubjectListScreenState();
@@ -30,13 +27,13 @@ class SubjectListScreen extends StatefulWidget {
 
 class _SubjectListScreenState extends State<SubjectListScreen> {
   int _totalForSubject(String subjectId) {
-    return widget.student.assignments
+    return widget.data.assignments
         .where((a) => a.subject.id == subjectId)
         .length;
   }
 
   int _completedForSubject(String subjectId) {
-    return widget.student.assignments
+    return widget.data.assignments
         .where((a) => a.subject.id == subjectId && a.isCompleted)
         .length;
   }
@@ -44,11 +41,7 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
   Future<void> _openAddSubject() async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => SubjectFormScreen(
-          student: widget.student,
-          subjectService: widget.subjectService,
-          onSaved: widget.onDataChanged,
-        ),
+        builder: (_) => SubjectFormScreen(data: widget.data),
       ),
     );
     if (saved == true && mounted) {
@@ -59,12 +52,7 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
   Future<void> _openRenameSubject(Subject subject) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => SubjectFormScreen(
-          student: widget.student,
-          subjectService: widget.subjectService,
-          subject: subject,
-          onSaved: widget.onDataChanged,
-        ),
+        builder: (_) => SubjectFormScreen(data: widget.data, subject: subject),
       ),
     );
     if (saved == true && mounted) {
@@ -141,55 +129,27 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
   }
 
   Future<void> _confirmAndDeleteSubject(Subject subject) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showConfirmationDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: AppTheme.cardColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          title: const Text(
-            'Delete subject?',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w400,
-              color: AppTheme.primaryText,
-            ),
-          ),
-          content: Text(
-            '“${subject.name}” will be permanently deleted.',
-            style: const TextStyle(fontSize: 14, color: AppTheme.secondaryText),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              style: TextButton.styleFrom(
-                foregroundColor: AppTheme.primaryColor,
-              ),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: TextButton.styleFrom(
-                foregroundColor: AppTheme.overdueColor,
-              ),
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
+      title: 'Delete subject?',
+      message: '“${subject.name}” will be permanently deleted.',
     );
 
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     try {
-      widget.subjectService.deleteSubject(
-        student: widget.student,
-        subjectId: subject.id,
-      );
-      widget.onDataChanged?.call();
+      await widget.data.deleteSubject(subject.id);
+      if (!mounted) return;
       setState(() {});
+    } on StorageException {
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not save changes. Please try again.'),
+        ),
+      );
     } on StateError {
       final count = _totalForSubject(subject.id);
       final countText = count == 1 ? '1 assignment' : '$count assignments';
@@ -234,7 +194,7 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final subjects = widget.student.subjects;
+    final subjects = widget.data.subjects;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,

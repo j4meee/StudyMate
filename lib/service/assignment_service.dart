@@ -1,8 +1,6 @@
 import '../model/assignment.dart';
 import '../model/student.dart';
 import '../model/subject.dart';
-import '../model/assignment_status.dart';
-import '../model/priority.dart';
 
 class AssignmentService {
   Assignment createAssignment({

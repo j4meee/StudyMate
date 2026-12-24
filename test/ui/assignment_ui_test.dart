@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:study_mate/main.dart';
-import 'package:study_mate/repository/local_storage.dart';
+import 'package:study_mate/storage/local_storage.dart';
 import 'package:study_mate/state/study_mate_state.dart';
 import 'package:study_mate/ui/assignments/assignment_list_screen.dart';
 import 'package:study_mate/ui/widgets/assignment_tile.dart';
@@ -28,7 +30,10 @@ Future<void> restart(WidgetTester tester) async {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
   testWidgets('filters separate pending deadlines and completed work', (
     tester,
   ) async {
@@ -154,11 +159,14 @@ void main() {
   testWidgets('invalid stored data is never replaced with sample data', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({'studymate_data': 'broken'});
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          LocalStorage.storageKey: 'broken',
+        });
     await start(tester);
     expect(find.text('Retry'), findsOneWidget);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('studymate_data'), 'broken');
+    final prefs = SharedPreferencesAsync();
+    expect(await prefs.getString(LocalStorage.storageKey), 'broken');
   });
 
   testWidgets('empty list and fully completed list show different messages', (

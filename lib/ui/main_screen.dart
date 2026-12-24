@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../model/assignment.dart';
-import '../repository/local_storage.dart';
+import '../storage/local_storage.dart';
 import '../state/study_mate_state.dart';
 import 'assignments/assignment_detail_screen.dart';
 import 'assignments/assignment_list_screen.dart';
@@ -21,10 +21,9 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   final storage = LocalStorage();
-  late final StudyMateState data;
+  StudyMateState? _data;
   bool loading = true;
-  bool loadFailed = false;
-  Future<void> pendingSave = Future.value();
+  String? _loadError;
 
   int selectedIndex = 0;
   bool showAll = false;
@@ -36,11 +35,42 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
-  void toggleAssignment(Assignment task) {
-    setState(() => data.toggleAssignmentStatus(task));
+  void _showSaveError({VoidCallback? onRetry}) {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('Could not save changes. Please try again.'),
+        action: onRetry == null
+            ? null
+            : SnackBarAction(label: 'Retry', onPressed: onRetry),
+      ),
+    );
+  }
+
+  Future<void> _retryInitialSave(StudyMateState state) async {
+    try {
+      await state.saveCurrentState();
+    } on StorageException {
+      _showSaveError(onRetry: () => _retryInitialSave(state));
+    }
+  }
+
+  Future<void> toggleAssignment(Assignment task) async {
+    final data = _data;
+    if (data == null) return;
+    try {
+      await data.toggleAssignmentStatus(task);
+      if (mounted) setState(() {});
+    } on StorageException {
+      _showSaveError();
+    }
   }
 
   Future<void> openDetails(Assignment task) async {
+    final data = _data;
+    if (data == null) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => AssignmentDetailScreen(data: data, task: task),
@@ -59,54 +89,65 @@ class _MainScreenState extends State<MainScreen> {
     try {
       final student = await storage.load();
       if (!mounted) return;
-      data = StudyMateState(student: student, onChanged: saveStudent);
+      final loadedData = StudyMateState(student: student, storage: storage);
       if (student == null) {
-        data.loadSampleData();
-        saveStudent();
+        loadedData.loadSampleData();
+        try {
+          await loadedData.saveCurrentState();
+        } on StorageException {
+          _showSaveError(onRetry: () => _retryInitialSave(loadedData));
+        }
       }
-      setState(() => loading = false);
+      if (!mounted) return;
+      setState(() {
+        _data = loadedData;
+        loading = false;
+        _loadError = null;
+      });
     } catch (error) {
-      if (mounted) setState(() => loadFailed = true);
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        _loadError =
+            error is FormatException ||
+                error is TypeError ||
+                error is ArgumentError
+            ? 'Your saved data could not be read. Nothing was deleted.'
+            : 'Could not load your saved data.';
+      });
     }
-  }
-
-  void saveStudent() {
-    // Keep rapid checkbox changes in order even when a write is slow.
-    pendingSave = pendingSave
-        .then((_) => storage.save(data.student))
-        .catchError((Object error) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Changes could not be saved on this device.'),
-              action: SnackBarAction(label: 'Retry', onPressed: saveStudent),
-            ),
-          );
-        });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (loadFailed) {
+    if (_loadError != null) {
       return Scaffold(
         body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Could not load your saved data.'),
-              TextButton(
-                onPressed: () {
-                  setState(() => loadFailed = false);
-                  loadStudent();
-                },
-                child: const Text('Retry'),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_loadError!, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _loadError = null;
+                      loading = true;
+                    });
+                    loadStudent();
+                  },
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
-    if (loading) {
+    final data = _data;
+    if (loading || data == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final navigation = AppBottomNavigation(
@@ -114,12 +155,7 @@ class _MainScreenState extends State<MainScreen> {
       onDestinationSelected: selectTab,
     );
     if (selectedIndex == 2) {
-      return SubjectListScreen(
-        student: data.student,
-        subjectService: data.subjectService,
-        onDataChanged: saveStudent,
-        bottomNavigationBar: navigation,
-      );
+      return SubjectListScreen(data: data, bottomNavigationBar: navigation);
     }
     final today = MaterialLocalizations.of(context)
         .formatFullDate(DateTime.now());
