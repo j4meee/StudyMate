@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../model/assignment.dart';
+import '../../model/priority.dart';
 import '../../model/subject.dart';
 import '../../state/study_mate_state.dart';
 import '../../storage/local_storage.dart';

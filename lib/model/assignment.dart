@@ -1,9 +1,8 @@
+import 'assignment_status.dart';
+import 'priority.dart';
 import 'student.dart';
 import 'subject.dart';
-
-enum Priority { low, medium, high }
-
-enum AssignmentStatus { pending, completed }
+import 'validation.dart';
 
 final class Assignment {
   final String id;

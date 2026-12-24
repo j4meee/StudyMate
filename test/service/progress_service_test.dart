@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mate/model/assignment.dart';
 import 'package:study_mate/model/student.dart';
 import 'package:study_mate/model/subject.dart';
+import 'package:study_mate/model/assignment_status.dart';
 import 'package:study_mate/service/assignment_service.dart';
 import 'package:study_mate/service/progress_service.dart';
 

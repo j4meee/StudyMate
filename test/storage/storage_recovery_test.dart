@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:study_mate/main.dart';
-import 'package:study_mate/model/assignment.dart';
+import 'package:study_mate/model/priority.dart';
 import 'package:study_mate/storage/local_storage.dart';
 import 'package:study_mate/state/study_mate_state.dart';
 

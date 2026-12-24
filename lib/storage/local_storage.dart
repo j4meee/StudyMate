@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../model/assignment.dart';
+import '../model/assignment_status.dart';
+import '../model/priority.dart';
 import '../model/student.dart';
 import '../model/subject.dart';
 import 'write_queue.dart';
