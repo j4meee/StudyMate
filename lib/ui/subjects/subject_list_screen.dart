@@ -79,9 +79,7 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   child: Text(
                     subject.name,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
+                    style: AppTheme.heading.copyWith(
                       color: AppTheme.primaryText,
                     ),
                   ),
@@ -158,16 +156,9 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
         builder: (dialogContext) {
           return AlertDialog(
             backgroundColor: AppTheme.cardColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-            ),
             title: const Text(
               'Cannot delete subject',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w400,
-                color: AppTheme.primaryText,
-              ),
+              style: TextStyle(color: AppTheme.primaryText),
             ),
             content: Text(
               '“${subject.name}” is still used by $countText. '
@@ -197,21 +188,7 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
     final subjects = widget.data.subjects;
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        foregroundColor: AppTheme.primaryText,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text(
-          'Subjects',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w500,
-            color: AppTheme.primaryText,
-          ),
-        ),
-      ),
+      appBar: AppBar(scrolledUnderElevation: 0, title: const Text('Subjects')),
       body: subjects.isEmpty
           ? const EmptyPlaceholder(
               title: 'No subjects yet',
@@ -241,7 +218,6 @@ class _SubjectListScreenState extends State<SubjectListScreen> {
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         tooltip: 'Add subject',
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: const Icon(Icons.add),
       ),
       bottomNavigationBar: widget.bottomNavigationBar,
@@ -279,7 +255,6 @@ class _SubjectCard extends StatelessWidget {
     final style = SubjectVisualStyle.forName(subject.name);
 
     return Material(
-      color: AppTheme.cardColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: const BorderSide(color: AppTheme.dividerColor),
@@ -304,7 +279,7 @@ class _SubjectCard extends StatelessWidget {
                           subject.name,
                           style: const TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                             color: AppTheme.primaryText,
                           ),
                         ),
@@ -333,9 +308,8 @@ class _SubjectCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
                     value: progress,
-                    minHeight: 4,
                     backgroundColor: AppTheme.dividerColor,
-                    valueColor: AlwaysStoppedAnimation<Color>(style.color),
+                    color: style.color,
                   ),
                 ),
               ),

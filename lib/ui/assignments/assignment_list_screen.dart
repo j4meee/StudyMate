@@ -122,9 +122,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                 group.key == 'Completed'
                     ? '${group.value.length} completed'
                     : group.key,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                style: AppTheme.heading.copyWith(
                   color: switch (group.key) {
                     'Overdue' => AppTheme.overdueColor,
                     'Completed' => AppTheme.completedColor,

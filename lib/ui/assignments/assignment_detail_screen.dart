@@ -104,7 +104,6 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Material(
-              color: AppTheme.cardColor,
               shape: panel,
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -131,7 +130,6 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
             ),
             const SizedBox(height: 16),
             Material(
-              color: AppTheme.cardColor,
               shape: panel,
               child: Column(
                 children: [

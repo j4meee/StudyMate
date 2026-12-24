@@ -108,17 +108,12 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
               primary: AppTheme.primaryColor,
-              onPrimary: Colors.white,
-              surface: Colors.white,
               onSurface: AppTheme.primaryText,
             ),
             datePickerTheme: DatePickerThemeData(
-              backgroundColor: Colors.white,
-              surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
               ),
-              headerForegroundColor: AppTheme.primaryText,
               headerHelpStyle: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
@@ -223,17 +218,15 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
   @override
   Widget build(BuildContext context) {
     final subjects = widget.data.subjects;
+    final dropdownStyle = Theme.of(context).textTheme.bodyLarge
+        ?.copyWith(color: AppTheme.primaryText);
     final screenTitle = widget.isEditing ? 'Edit assignment' : 'Add assignment';
     final primaryLabel = widget.isEditing ? 'Save changes' : 'Add assignment';
 
     return PopScope(
       canPop: !_isSaving,
       child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          foregroundColor: AppTheme.primaryText,
-          elevation: 0,
           scrolledUnderElevation: 0,
           titleSpacing: 0,
           leading: IconButton(
@@ -243,14 +236,7 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
                 ? null
                 : () => Navigator.of(context).pop(false),
           ),
-          title: Text(
-            screenTitle,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.primaryText,
-            ),
-          ),
+          title: Text(screenTitle),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -338,7 +324,6 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
                             Icons.arrow_drop_down,
                             color: AppTheme.secondaryText,
                           ),
-                          dropdownColor: Colors.white,
                           hint: Text(
                             subjects.isEmpty
                                 ? 'Add a subject first'
@@ -348,10 +333,7 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
                               color: AppTheme.secondaryText,
                             ),
                           ),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: AppTheme.primaryText,
-                          ),
+                          style: dropdownStyle,
                           items: subjects
                               .map(
                                 (subject) => DropdownMenuItem<String>(
@@ -426,11 +408,7 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
                             Icons.arrow_drop_down,
                             color: AppTheme.secondaryText,
                           ),
-                          dropdownColor: Colors.white,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: AppTheme.primaryText,
-                          ),
+                          style: dropdownStyle,
                           items: Priority.values
                               .map(
                                 (priority) => DropdownMenuItem<Priority>(

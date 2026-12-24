@@ -160,7 +160,6 @@ class _MainScreenState extends State<MainScreen> {
     final today = MaterialLocalizations.of(context)
         .formatFullDate(DateTime.now());
 
-    const titles = ['StudyMate', 'Assignments'];
     final List<Widget> screens = [
       DashboardScreen(
         data: data,
@@ -187,20 +186,28 @@ class _MainScreenState extends State<MainScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              titles[selectedIndex],
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-            ),
             if (selectedIndex == 0) ...[
+              const Text(
+                'StudyMate',
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: 28,
+                  color: AppTheme.primaryColor,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
                 today,
                 style: const TextStyle(
+                  fontFamily: 'DM Sans',
+                  fontWeight: FontWeight.w400,
                   fontSize: 14,
                   color: AppTheme.secondaryText,
                 ),
               ),
-            ],
+            ] else
+              const Text('Assignments'),
           ],
         ),
       ),

@@ -17,15 +17,7 @@ Future<bool> showConfirmationDialog({
       return AlertDialog(
         backgroundColor: AppTheme.cardColor,
         scrollable: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w400,
-            color: AppTheme.primaryText,
-          ),
-        ),
+        title: Text(title, style: const TextStyle(color: AppTheme.primaryText)),
         content: Text(
           message,
           style: const TextStyle(fontSize: 14, color: AppTheme.secondaryText),

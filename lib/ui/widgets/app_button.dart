@@ -23,6 +23,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelStyle = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(fontSize: 16);
     final actionColor = destructive
         ? AppTheme.overdueColor
         : AppTheme.primaryColor;
@@ -33,7 +35,7 @@ class AppButton extends StatelessWidget {
         style: TextButton.styleFrom(
           foregroundColor: actionColor,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          textStyle: labelStyle,
         ),
         child: Text(label),
       );
@@ -50,7 +52,7 @@ class AppButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          textStyle: labelStyle,
         ),
         child: Text(label),
       ),

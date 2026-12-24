@@ -64,7 +64,7 @@ class AssignmentTile extends StatelessWidget {
                       task.title,
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         color: task.isCompleted
                             ? AppTheme.secondaryText
                             : AppTheme.primaryText,

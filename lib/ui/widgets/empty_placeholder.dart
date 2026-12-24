@@ -30,9 +30,8 @@ class EmptyPlaceholder extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: AppTheme.heading.copyWith(
                 fontSize: 20,
-                fontWeight: FontWeight.w500,
                 color: AppTheme.primaryText,
               ),
             ),

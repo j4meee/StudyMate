@@ -27,10 +27,7 @@ class DashboardScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'No assignments yet',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text('No assignments yet', style: AppTheme.heading),
             TextButton(
               onPressed: onViewAll,
               child: const Text('Open assignments'),
@@ -65,7 +62,7 @@ class DashboardScreen extends StatelessWidget {
                       '${progress.completed} of ${progress.total} assignments completed',
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         color: AppTheme.primaryText,
                       ),
                     ),
@@ -74,8 +71,9 @@ class DashboardScreen extends StatelessWidget {
                   Text(
                     '${progress.percentage.toStringAsFixed(0)}%',
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                      fontFamily: 'Nunito',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
                       color: AppTheme.primaryColor,
                     ),
                   ),
@@ -85,7 +83,6 @@ class DashboardScreen extends StatelessWidget {
               LinearProgressIndicator(
                 value: progress.percentage / 100,
                 minHeight: 6,
-                color: AppTheme.primaryColor,
                 backgroundColor: const Color(0xFFCFD6F4),
               ),
             ],
@@ -101,13 +98,9 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         if (overdue.isNotEmpty) ...[
-          const Text(
+          Text(
             'Overdue',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.overdueColor,
-            ),
+            style: AppTheme.heading.copyWith(color: AppTheme.overdueColor),
           ),
           const SizedBox(height: 8),
           for (final task in overdue)
@@ -124,13 +117,9 @@ class DashboardScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Upcoming',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.primaryColor,
-                ),
+                style: AppTheme.heading.copyWith(color: AppTheme.primaryColor),
               ),
               viewAll,
             ],

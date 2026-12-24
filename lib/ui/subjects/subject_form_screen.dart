@@ -99,11 +99,7 @@ class _SubjectFormScreenState extends State<SubjectFormScreen> {
     return PopScope(
       canPop: !_isSaving,
       child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          foregroundColor: AppTheme.primaryText,
-          elevation: 0,
           scrolledUnderElevation: 0,
           titleSpacing: 0,
           leading: IconButton(
@@ -113,14 +109,7 @@ class _SubjectFormScreenState extends State<SubjectFormScreen> {
                 ? null
                 : () => Navigator.of(context).pop(false),
           ),
-          title: Text(
-            screenTitle,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.primaryText,
-            ),
-          ),
+          title: Text(screenTitle),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -151,7 +140,6 @@ class _SubjectFormScreenState extends State<SubjectFormScreen> {
                     TextField(
                       controller: _nameController,
                       enabled: !_isSaving,
-                      textInputAction: TextInputAction.done,
                       onChanged: (_) {
                         if (_errorMessage != null) {
                           setState(() => _errorMessage = null);

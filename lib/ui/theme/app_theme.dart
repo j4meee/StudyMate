@@ -13,9 +13,20 @@ class AppTheme {
   static const Color overdueColor = Color(0xFFC62828);
   static const Color completedColor = Color(0xFF2E7D32);
 
+  static const heading = TextStyle(
+    fontFamily: 'Nunito',
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+  );
+
   static ThemeData get lightTheme {
     return ThemeData(
-      useMaterial3: true,
+      fontFamily: 'DM Sans',
+      textTheme: TextTheme(
+        titleLarge: heading.copyWith(fontSize: 24),
+        headlineSmall: heading.copyWith(fontSize: 22),
+        labelLarge: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
         primary: primaryColor,
@@ -28,7 +39,6 @@ class AppTheme {
       appBarTheme: const AppBarThemeData(
         backgroundColor: cardColor,
         foregroundColor: primaryText,
-        elevation: 0,
         centerTitle: false,
       ),
     );
